@@ -1,0 +1,669 @@
+/* 1. VARIABLES ET THÈME */
+:root{
+    /* Dark Mode (Défaut) */
+    --bg: #0e0e0e;
+    --text: #f5f5f5;
+    --muted: #b0b0b0;
+    --card-bg: #141414;
+    --border: #232323;
+    
+    --primary: #f5f5f5;
+    --primary-accent: #60a5fa;
+    --primary-accent-hover: #3b82f6;
+    --ring: rgba(160,160,160,.35); 
+
+    --accent-grad-start: #ffffff;
+    --accent-grad-end: #7d7d7d;
+
+    --radius: 16px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.12);
+    /* Rendu plus néon en dark mode */
+    --shadow-lg: 0 10px 40px rgba(96, 165, 250, 0.15); 
+    --status-green: #10b981; /* Vert pour le statut */
+
+    --gap: 20px;
+    --maxw: 1200px;
+    --header-h: 55px;
+    --header-toggle-w: 80px; /* Nouvelle largeur pour le bouton de bascule */
+    --header-spacing: 15px; /* Espacement du header par rapport au haut/côté */
+}
+
+/* Thème clair via classe 'light-mode' */
+.light-mode {
+    --bg: #f5f5f5;
+    --text: #111111;
+    --muted: #6b6b6b;
+    --card-bg: #ffffff;
+    --border: #e6e6e6;
+    --ring: rgba(120,120,120,.35);
+    
+    --primary: #111111;
+    --primary-accent: #3b82f6;
+    --primary-accent-hover: #2563eb;
+
+    --accent-grad-start: #000000;
+    --accent-grad-end: #555555;
+    /* Ombre neutre en light mode */
+    --shadow-lg: 0 10px 30px rgba(0,0,0,.1); 
+    --status-green: #059669; /* Vert plus foncé pour le statut en light mode */
+}
+
+/* Base */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+
+body{
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 "Poppins", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    transition: background-color 0.3s, color 0.3s;
+    overflow-x: hidden;
+}
+
+body.no-scroll { overflow: hidden; }
+html { scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* 2. HEADER ET NAVIGATION PRINCIPALE */
+header {
+    height: var(--header-h);
+    width: min(90%, var(--maxw));
+    background: var(--card-bg); 
+    box-shadow: 0 8px 24px rgba(0,0,0,.22);
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    /* On n'a plus besoin d'ajuster le padding-left ici, car le bouton est dehors */
+    padding: 0 20px; 
+    
+    position: fixed;
+    top: var(--header-spacing);
+    left: 50%;
+    transform: translateX(-50%);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    z-index: 100;
+    transition: all 0.3s ease;
+}
+
+/* NOUVEAU: Classe pour masquer le Header */
+header.header-hidden {
+    top: calc(0px - var(--header-h) - var(--header-spacing)); /* Décale vers le haut hors de vue */
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* NOUVEAU: Style du bouton de bascule du Header (positionné fixed et toujours visible) */
+.header-toggle-btn {
+    position: fixed; /* Reste toujours visible */
+    top: 10px; /* Décollé de 10px du haut */
+    left: 10px; /* Décollé de 10px de la gauche */
+    
+    /* Style uniforme: conserve la même taille et aspect dans les deux états */
+    width: var(--header-toggle-w);
+    height: var(--header-h);
+    line-height: var(--header-h); /* Centrage vertical */
+    padding: 0 10px;
+    
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: 0.95rem; 
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    z-index: 101; /* Au-dessus du header */
+    transition: all 0.3s ease;
+    
+    /* Cache le texte, laisse l'icône visible (icône est absolue) */
+    text-indent: -9999px;
+    overflow: hidden;
+}
+.header-toggle-btn:hover {
+    color: var(--text);
+    border-color: var(--text);
+}
+.header-toggle-btn .fas {
+    /* Positionne l'icône au centre */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-indent: 0;
+    font-size: 1rem;
+}
+
+
+/* Style quand le Header est caché - MAINTIENT LA MÊME TAILLE */
+.header-toggle-btn.header-hidden-mode {
+    top: 10px;
+    left: 10px; 
+    
+    /* Maintient les dimensions et l'aspect visuel */
+    width: var(--header-toggle-w);
+    height: var(--header-h);
+    line-height: var(--header-h);
+    padding: 0 10px;
+    border-radius: var(--radius);
+    
+    /* S'assurer que le contenu (icône) est correctement positionné */
+    text-indent: -9999px;
+    overflow: hidden;
+}
+.header-toggle-btn.header-hidden-mode .fas {
+    /* Maintient la position centrée de l'icône */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(180deg); /* Ajout de la rotation pour indiquer l'ouverture */
+    font-size: 1rem;
+}
+
+
+.logo {
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    color: var(--primary); 
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.logo span { color: var(--primary); }
+
+.nav-container-desktop {
+    display: flex;
+    align-items: center;
+    height: var(--header-h);
+    transition: all 0.3s ease;
+}
+
+/* Styles de la navigation desktop (SIMPLIFIÉ) */
+#navigation-menu {
+    transition: all 0.3s ease;
+}
+#navigation-menu ul {
+    list-style: none;
+    display: flex;
+    gap: 1.5rem;
+    margin: 0; padding: 0;
+}
+#navigation-menu a {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color .2s ease, transform .2s ease;
+}
+#navigation-menu a:hover,
+#navigation-menu a:focus-visible {
+    color: var(--text); 
+    transform: translateY(-2px);
+    outline: none;
+}
+
+/* Le bouton nav-toggle-desktop et ses classes associées sont supprimés */
+
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.theme-toggle {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 1.25rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    transition: color 0.3s;
+}
+.theme-toggle:hover {
+    color: var(--primary-accent);
+}
+
+.menu-toggle {
+    display: none;
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    z-index: 102; 
+}
+
+.icon-bar {
+    display: block;
+    width: 100%;
+    height: 3px;
+    margin: 6px auto;
+    background-color: var(--text); 
+    transition: all 0.3s ease-in-out;
+    border-radius: 2px;
+}
+
+.menu-toggle.is-active .icon-bar:nth-child(2) { opacity: 0; }
+.menu-toggle.is-active .icon-bar:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+.menu-toggle.is-active .icon-bar:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+
+
+/* Boutons Standards */
+.bouton,
+.btn{
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease, background .12s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn--primary{
+    background: var(--primary-accent); 
+    border-color: var(--primary-accent); 
+    color: #fff; 
+    transition: all .2s ease;
+}
+
+.btn--primary:hover{ 
+    background: var(--primary-accent-hover); 
+    border-color: var(--primary-accent-hover);
+    box-shadow: none; 
+}
+
+.btn:hover, .bouton:hover { transform: translateY(-1px); }
+.btn:focus-visible, .bouton:focus-visible { outline: 0; box-shadow: 0 0 0 6px var(--ring); }
+
+/* 3. LAYOUT GÉNÉRAL ET SECTIONS */
+.container-left{
+    width: min(100%, var(--maxw));
+    margin-inline: auto;
+    padding-left: calc(var(--gap) + 5vw); 
+    padding-right: 5vw;
+    /* Ajusté pour prendre en compte le header caché */
+    padding-top: calc(var(--header-h) + 40px);
+}
+header.header-hidden ~ main.container-left {
+    padding-top: 40px; /* Réduit le padding quand le header est caché */
+}
+
+
+main { animation: fadeInUp 0.8s ease-out forwards; }
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.hero, .section{ 
+    /* scroll-margin-top pour le header fixe */
+    scroll-margin-top: calc(var(--header-h) + 30px); 
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 0;
+}
+.hero { 
+    min-height: calc(100vh - var(--header-h) - 40px); 
+}
+
+/* NOUVEAU: Groupe les actions et la bulle de statut */
+.hero-interaction-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem; /* Espace entre les boutons et la bulle */
+    margin-top: 10px; 
+}
+.hero-actions { 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 12px;
+}
+
+/* NOUVEAU: Style de la bulle de statut */
+.status-bubble {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 999px; /* Forme de pilule */
+    font-weight: 600;
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+}
+
+/* NOUVEAU: Style du point néon */
+.status-indicator {
+    width: 10px;
+    height: 10px;
+    background: var(--status-green);
+    border-radius: 50%;
+    margin-right: 8px;
+    /* Effet néon */
+    box-shadow: 0 0 5px var(--status-green), 0 0 10px var(--status-green), 0 0 15px var(--status-green) inset;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+
+.section__title{ margin: 0 0 16px; font-weight: 800; }
+
+
+.hero{ gap: 14px; }
+.lead {
+    font-size: 1.15rem;
+    max-width: 600px;
+    color: var(--muted);
+    margin-top: 0;
+    line-height: 1.6;
+}
+
+.accent {
+    background: linear-gradient(135deg, var(--accent-grad-start) 0%, var(--accent-grad-end) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+}
+
+
+/* Grid projets */
+.grid{
+    display: grid;
+    grid-template-columns: repeat( auto-fill, minmax(280px, 1fr) );
+    gap: 18px;
+    max-width: 1100px;
+}
+.card{
+    width: 100%;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: clip;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.card:hover{ 
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.card__media{ 
+    aspect-ratio: 16/9; 
+    background: linear-gradient(135deg, var(--border), var(--card-bg)); 
+}
+.card__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card__body{ padding: 16px 18px 18px; }
+.card__title{ margin: 0 0 6px; font-size: 1.1rem; font-weight: 800; }
+.card__text{ margin: 0 0 14px; color: var(--muted); font-size: .95rem; }
+.card__actions{ display: flex; gap: 10px; }
+.card__actions .btn {
+    flex-grow: 1;
+}
+
+/* À propos */
+.about__content{
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap: 18px;
+    align-items: start;
+    max-width: 1000px;
+}
+.about__text p{ margin: 0 0 14px; color: var(--muted); }
+.tags{
+    list-style: none; padding: 0; margin: 8px 0 0;
+    display: flex; flex-wrap: wrap; gap: 8px;
+}
+.tags li{
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: .9rem;
+    color: var(--text);
+    background: var(--card-bg);
+}
+.about__media{
+    aspect-ratio: 4/3;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+    box-shadow: var(--shadow-sm);
+}
+.about__media img { border-radius: var(--radius); }
+
+
+/* Contact */
+.contact{ width: min(700px, 100%); display: grid; gap: 12px; }
+.field{ display: grid; gap: 6px; }
+label{ font-weight: 700; }
+input, textarea{
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color .12s ease, box-shadow .12s ease;
+}
+input::placeholder, textarea::placeholder{ color: var(--muted); }
+input:focus-visible, textarea:focus-visible{
+    border-color: #3a3a3a; 
+    box-shadow: 0 0 0 6px var(--ring);
+}
+
+/* Socials & Footer */
+.socials{ margin-top: 14px; display: flex; gap: 14px; flex-wrap: wrap; }
+.socials a{ color: var(--muted); text-decoration: none; font-weight: 700; }
+.socials a:hover{ color: var(--text); } 
+.footer{ 
+    margin: 40px 0 30px; 
+    color: var(--muted); 
+    font-size: .95rem; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+}
+
+
+/* Canvas (Fond Animé) */
+#animated-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.30;
+    transition: opacity 0.3s;
+}
+
+.light-mode #animated-background {
+    opacity: 0.35; 
+}
+
+
+/* 4. NAVIGATION CENTRÉE (Overlay Mobile) */
+#mobile-menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg);
+    z-index: 101;
+    display: none;
+    place-items: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+#mobile-menu-overlay.is-open {
+    display: grid;
+    opacity: 1;
+}
+#mobile-menu-overlay nav ul {
+    list-style: none;
+    padding: 0;
+    text-align: center;
+    display: block;
+}
+#mobile-menu-overlay nav ul li {
+    margin: 1.5rem 0;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+#mobile-menu-overlay.is-open nav ul li {
+    opacity: 1;
+    transform: translateY(0);
+}
+#mobile-menu-overlay.is-open nav ul li:nth-child(1) { transition-delay: 0.05s; }
+#mobile-menu-overlay.is-open nav ul li:nth-child(2) { transition-delay: 0.1s; }
+#mobile-menu-overlay.is-open nav ul li:nth-child(3) { transition-delay: 0.15s; }
+#mobile-menu-overlay.is-open nav ul li:nth-child(4) { transition-delay: 0.2s; }
+#mobile-menu-overlay.is-open nav ul li:nth-child(5) { transition-delay: 0.25s; }
+
+#mobile-menu-overlay nav ul li a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 2rem;
+    font-weight: 700;
+    display: block;
+    padding: 0.5rem;
+}
+#mobile-menu-overlay nav ul li a:hover {
+    color: var(--primary-accent);
+}
+
+/* 5. STYLES SPÉCIFIQUES À LA MODALE DES MENTIONS LÉGALES */
+.legal-modal {
+    padding: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card-bg);
+    color: var(--text);
+    max-width: 90vw;
+    width: 600px;
+    box-shadow: var(--shadow-lg);
+    /* S'assurer que le focus est bien visible */
+    outline: none; 
+}
+.legal-modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+}
+.legal-modal button#close-legal-modal {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 5px;
+    transition: color 0.2s;
+}
+.legal-modal button#close-legal-modal:hover {
+    color: var(--text);
+}
+.legal-modal h2 { margin-top: 0; font-weight: 800; }
+.legal-modal h3 { margin-top: 1.5rem; font-size: 1.1rem; }
+.legal-modal p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+.legal-modal .legal__content { margin-top: 1rem; }
+
+
+/* 6. RESPONSIVE (Mobile/Tablette) */
+@media (max-width: 950px){
+    /* Le conteneur nav-container-desktop n'a plus d'effet masqué/visible */
+    #nav-container-desktop {
+        display: none;
+    }
+    
+    .menu-toggle {
+        display: block; 
+    }
+    
+    header {
+        width: 100%; 
+        top: 0; 
+        transform: none; 
+        border-radius: 0; 
+        padding: 0 1rem; 
+        border: none;
+        border-bottom: 1px solid var(--border);
+    }
+    .container-left{ 
+        padding-left: 16px; 
+        padding-right: 16px; 
+    }
+    
+    /* Ajustement du footer pour mobile */
+    .footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .footer p button {
+        margin-left: 0 !important;
+        margin-top: 10px;
+        align-self: flex-start;
+    }
+    
+    /* Ajustement de la bulle de statut sur petit écran */
+    .hero-interaction-group {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .hero-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    /* Le bouton de bascule est une simple bulle en mobile */
+    .header-toggle-btn {
+        top: 10px;
+        left: 10px;
+        width: auto;
+        padding: 5px 12px;
+        border-radius: 999px;
+    }
+    .header-toggle-btn.header-hidden-mode {
+        top: 10px;
+        left: 10px;
+        width: auto;
+        padding: 5px 12px;
+        border-radius: 999px;
+    }
+}
+
+@media (max-width: 768px){
+    .about__content{ grid-template-columns: 1fr; }
+}
+
+@media (min-width: 950px) {
+    .menu-toggle {
+        display: none;
+    }
+    /* S'assurer que la navigation desktop est visible */
+    #nav-container-desktop {
+        display: flex;
+    }
+}
